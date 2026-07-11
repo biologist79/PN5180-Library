@@ -594,11 +594,11 @@ bool PN5180::setRF_on() {
 
   unsigned long startedWaiting = millis();
   
-  PN5180DEBUG_PRINTLN(F("wait for RF field to set up (max 500ms)"));
+  PN5180DEBUG_PRINTLN(F("wait for RF field to set up (max 100ms)"));
   PN5180DEBUG_OFF;
-  while (0 == (TX_RFON_IRQ_STAT & getIRQStatus())) {   // wait for RF field to set up (max 500ms)
+  while (0 == (TX_RFON_IRQ_STAT & getIRQStatus())) {   // wait for RF field to set up (max 100ms)
 	  delay(1);
-	  if (millis() - startedWaiting > 500) {
+	  if (millis() - startedWaiting > 100) {
 		  PN5180DEBUG_ON;
 		  PN5180DEBUG_PRINTLN(F("*** ERROR: Set RF ON timeout"));
 		  PN5180DEBUG_EXIT;
@@ -626,11 +626,11 @@ bool PN5180::setRF_off() {
   transceiveCommand(cmd, sizeof(cmd));
 
   unsigned long startedWaiting = millis();
-  PN5180DEBUG_PRINTLN(F("wait for RF field to shut down (max 500ms)"));
+  PN5180DEBUG_PRINTLN(F("wait for RF field to shut down (max 100ms)"));
   PN5180DEBUG_OFF;
   while (0 == (TX_RFOFF_IRQ_STAT & getIRQStatus())) {   // wait for RF field to shut down
 	  delay(1);
-	  if (millis() - startedWaiting > 500) {
+	  if (millis() - startedWaiting > 100) {
 		  PN5180DEBUG_ON;
 		  PN5180DEBUG_PRINTLN(F("*** ERROR: Set RF OFF timeout"));
 		  PN5180DEBUG_EXIT;
