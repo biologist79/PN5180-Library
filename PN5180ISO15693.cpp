@@ -49,6 +49,13 @@ ISO15693ErrorCode PN5180ISO15693::getInventory(uint8_t *uid) {
   if (ISO15693_EC_OK != rc) {
     return rc;
   }
+  // A valid inventory response is 10 bytes: flags, DSFID and the 8-byte UID. A shorter frame (e.g. noise
+  // that looked like a start of frame) leaves the rest of the static read buffer untouched, so copying
+  // the UID from it would report the last card read as present again.
+  if (lastResponseLen < 10) {
+    PN5180DEBUG(F("Inventory response too short\n"));
+    return EC_NO_CARD;
+  }
 
   PN5180DEBUG(F("Response flags: "));
   PN5180DEBUG(formatHex(readBuffer[0]));
@@ -732,6 +739,7 @@ ISO15693ErrorCode PN5180ISO15693::issueISO15693Command(const uint8_t *cmd, uint8
   PN5180DEBUG("...\n");
 #endif
 
+  lastResponseLen = 0;
   sendData(cmd, cmdLen);
   delay(10);
 
@@ -758,6 +766,11 @@ ISO15693ErrorCode PN5180ISO15693::issueISO15693Command(const uint8_t *cmd, uint8
   PN5180DEBUG(formatHex(rxStatus));
 
   uint16_t len = (uint16_t)(rxStatus & 0x000001ff);
+  if (0 == len) { // RX_IRQ without any data: not a card response
+    PN5180DEBUG("Received no data");
+    return EC_NO_CARD;
+  }
+  lastResponseLen = len;
   
   PN5180DEBUG(", len=");
   PN5180DEBUG(len);

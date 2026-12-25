@@ -44,6 +44,9 @@ public:
 private:
   ISO15693ErrorCode issueISO15693Command(const uint8_t *cmd, uint8_t cmdLen, uint8_t **resultPtr);
   ISO15693ErrorCode inventoryPoll(uint8_t *uid, uint8_t maxTags, uint8_t *numCard, uint8_t *numCol, uint16_t *collision);
+  // Number of bytes the last issueISO15693Command() received. readData() reuses a static buffer for
+  // short responses, so bytes beyond this length still hold an earlier response.
+  uint16_t lastResponseLen = 0;
 public:
   ISO15693ErrorCode getInventory(uint8_t *uid);
   ISO15693ErrorCode getInventoryMultiple(uint8_t *uid, uint8_t maxTags, uint8_t *numCard);
