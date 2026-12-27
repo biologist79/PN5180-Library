@@ -229,14 +229,15 @@ bool PN5180::readRegister(uint8_t reg, uint32_t *value) {
 
   uint8_t cmd[] = { PN5180_READ_REGISTER, reg };
 
-  transceiveCommand(cmd, sizeof(cmd), (uint8_t*)value, 4);
+  *value = 0;
+  bool ret = transceiveCommand(cmd, sizeof(cmd), (uint8_t*)value, 4);
 
   PN5180DEBUG(F("Register value=0x"));
   PN5180DEBUG(formatHex(*value));
   PN5180DEBUG_PRINTLN();
 
   PN5180DEBUG_EXIT;
-  return true;
+  return ret;
 }
 
 /*
@@ -409,7 +410,10 @@ uint8_t * PN5180::readData(int len) {
     }
     readBuffer = readBufferDynamic508;
   }
-  transceiveCommand(cmd, sizeof(cmd), readBuffer, len);
+  if (!transceiveCommand(cmd, sizeof(cmd), readBuffer, len)) {
+    PN5180DEBUG_EXIT;
+    return 0;
+  }
 
 #ifdef DEBUG
   PN5180DEBUG(F("Data read: "));
