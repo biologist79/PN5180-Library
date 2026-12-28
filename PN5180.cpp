@@ -231,6 +231,9 @@ bool PN5180::readRegister(uint8_t reg, uint32_t *value) {
 
   *value = 0;
   bool ret = transceiveCommand(cmd, sizeof(cmd), (uint8_t*)value, 4);
+  if (!ret) {
+    *value = 0; // a failed read may have left 0xFF or noise in the buffer
+  }
 
   PN5180DEBUG(F("Register value=0x"));
   PN5180DEBUG(formatHex(*value));
@@ -285,7 +288,7 @@ bool PN5180::readEEprom(uint8_t addr, uint8_t *buffer, int len) {
 
   uint8_t cmd[] = { PN5180_READ_EEPROM, addr, uint8_t(len) };
 
-  transceiveCommand(cmd, sizeof(cmd), buffer, len);
+  bool ret = transceiveCommand(cmd, sizeof(cmd), buffer, len);
 
 #ifdef DEBUG
   PN5180DEBUG(F("EEPROM values: "));
@@ -297,7 +300,7 @@ bool PN5180::readEEprom(uint8_t addr, uint8_t *buffer, int len) {
 #endif
 
   PN5180DEBUG_EXIT;
-  return true;
+  return ret;
 }
 
 
