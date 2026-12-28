@@ -759,8 +759,10 @@ ISO15693ErrorCode PN5180ISO15693::issueISO15693Command(const uint8_t *cmd, uint8
     }
   }
   
-  uint32_t rxStatus;
-  readRegister(RX_STATUS, &rxStatus);
+  uint32_t rxStatus = 0;
+  if (!readRegister(RX_STATUS, &rxStatus) || rxStatus == 0xFFFFFFFF) {
+    return EC_NO_CARD;
+  }
   
   PN5180DEBUG(F("RX-Status="));
   PN5180DEBUG(formatHex(rxStatus));
